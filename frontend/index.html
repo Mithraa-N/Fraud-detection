@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fraud Detection Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ========================================
+           CSS VARIABLES & RESET
+           ======================================== */
+    :root {
+      /* Colors */
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --success: #059669;
+      --warning: #d97706;
+      --danger: #dc2626;
+
+      /* Neutrals */
+      --gray-50: #f9fafb;
+      --gray-100: #f3f4f6;
+      --gray-200: #e5e7eb;
+      --gray-300: #d1d5db;
+      --gray-400: #9ca3af;
+      --gray-500: #6b7280;
+      --gray-600: #4b5563;
+      --gray-700: #374151;
+      --gray-800: #1f2937;
+      --gray-900: #111827;
+
+      /* Spacing */
+      --spacing-xs: 0.25rem;
+      --spacing-sm: 0.5rem;
+      --spacing-md: 1rem;
+      --spacing-lg: 1.5rem;
+      --spacing-xl: 2rem;
+
+      /* Typography */
+      --font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+
+      /* Shadows */
+      --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+      --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+      --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+
+      /* Border Radius */
+      --radius-sm: 0.375rem;
+      --radius-md: 0.5rem;
+      --radius-lg: 0.75rem;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: var(--font-family);
+      background-color: var(--gray-50);
+      color: var(--gray-800);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    /* ========================================
+           LAYOUT
+           ======================================== */
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: var(--spacing-lg);
+    }
+
+    /* ========================================
+           HEADER
+           ======================================== */
+    header {
+      background: white;
+      border-bottom: 1px solid var(--gray-200);
+      padding: var(--spacing-md) var(--spacing-lg);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-content {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-sm);
+      font-weight: 700;
+      font-size: 1.25rem;
+      color: var(--gray-900);
+    }
+
+    .logo-icon {
+      width: 32px;
+      height: 32px;
+      background: var(--primary);
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 1rem;
+    }
+
+    .status-indicator {
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-sm);
+      font-size: 0.875rem;
+      color: var(--gray-600);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+    }
+
+    .status-dot.inactive {
+      background: var(--gray-400);
+    }
+
+    /* ========================================
+           CARDS
+           ======================================== */
+    .card {
+      background: white;
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      padding: var(--spacing-md) var(--spacing-lg);
+      border-bottom: 1px solid var(--gray-200);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .card-title {
+      font-weight: 600;
+      font-size: 1rem;
+      color: var(--gray-900);
+    }
+
+    .card-body {
+      padding: var(--spacing-lg);
+    }
+
+    /* ========================================
+           UPLOAD SECTION
+           ======================================== */
+    .upload-section {
+      margin-bottom: var(--spacing-xl);
+    }
+
+    .upload-zone {
+      border: 2px dashed var(--gray-300);
+      border-radius: var(--radius-lg);
+      padding: var(--spacing-xl);
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .upload-zone:hover,
+    .upload-zone.drag-over {
+      border-color: var(--primary);
+      background-color: #eff6ff;
+    }
+
+    .upload-icon {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto var(--spacing-md);
+      background: var(--gray-100);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+    }
+
+    .upload-text {
+      color: var(--gray-600);
+      margin-bottom: var(--spacing-sm);
+    }
+
+    .upload-text strong {
+      color: var(--primary);
+    }
+
+    .upload-hint {
+      font-size: 0.875rem;
+      color: var(--gray-400);
+    }
+
+    #file-input {
+      display: none;
+    }
+
+    /* ========================================
+           STATISTICS
+           ======================================== */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: var(--spacing-md);
+      margin-bottom: var(--spacing-xl);
+    }
+
+    .stat-card {
+      background: white;
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-md);
+      padding: var(--spacing-lg);
+    }
+
+    .stat-label {
+      font-size: 0.875rem;
+      color: var(--gray-500);
+      margin-bottom: var(--spacing-xs);
+    }
+
+    .stat-value {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--gray-900);
+    }
+
+    .stat-card.high-risk .stat-value {
+      color: var(--danger);
+    }
+
+    .stat-card.review .stat-value {
+      color: var(--warning);
+    }
+
+    .stat-card.normal .stat-value {
+      color: var(--success);
+    }
+
+    /* ========================================
+           FILTERS
+           ======================================== */
+    .filter-bar {
+      display: flex;
+      gap: var(--spacing-md);
+      margin-bottom: var(--spacing-md);
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .filter-group {
+      display: flex;
+      gap: var(--spacing-xs);
+    }
+
+    .filter-btn {
+      padding: var(--spacing-sm) var(--spacing-md);
+      border: 1px solid var(--gray-300);
+      background: white;
+      border-radius: var(--radius-md);
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    .filter-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .filter-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: white;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 200px;
+      padding: var(--spacing-sm) var(--spacing-md);
+      border: 1px solid var(--gray-300);
+      border-radius: var(--radius-md);
+      font-size: 0.875rem;
+      font-family: inherit;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+
+    /* ========================================
+           TABLE
+           ======================================== */
+    .table-container {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      padding: var(--spacing-md);
+      text-align: left;
+      border-bottom: 1px solid var(--gray-200);
+    }
+
+    th {
+      font-weight: 600;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--gray-500);
+      background: var(--gray-50);
+    }
+
+    tr:hover {
+      background: var(--gray-50);
+    }
+
+    tr.selected {
+      background: #eff6ff;
+    }
+
+    /* ========================================
+           BADGES
+           ======================================== */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: var(--spacing-xs) var(--spacing-sm);
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+
+    .badge-high-risk {
+      background: #fef2f2;
+      color: var(--danger);
+    }
+
+    .badge-review {
+      background: #fffbeb;
+      color: var(--warning);
+    }
+
+    .badge-normal {
+      background: #ecfdf5;
+      color: var(--success);
+    }
+
+    /* ========================================
+           RISK SCORE BAR
+           ======================================== */
+    .risk-score {
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-sm);
+    }
+
+    .risk-bar {
+      flex: 1;
+      height: 8px;
+      background: var(--gray-200);
+      border-radius: 4px;
+      overflow: hidden;
+      max-width: 100px;
+    }
+
+    .risk-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.3s ease;
+    }
+
+    .risk-fill.high {
+      background: var(--danger);
+    }
+
+    .risk-fill.medium {
+      background: var(--warning);
+    }
+
+    .risk-fill.low {
+      background: var(--success);
+    }
+
+    .risk-value {
+      font-weight: 600;
+      font-size: 0.875rem;
+      min-width: 45px;
+    }
+
+    /* ========================================
+           DETAIL PANEL
+           ======================================== */
+    .detail-panel {
+      position: fixed;
+      top: 0;
+      right: -500px;
+      width: 500px;
+      height: 100vh;
+      background: white;
+      box-shadow: -4px 0 20px rgba(0, 0, 0, 0.15);
+      z-index: 200;
+      transition: right 0.3s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .detail-panel.open {
+      right: 0;
+    }
+
+    .detail-header {
+      padding: var(--spacing-lg);
+      border-bottom: 1px solid var(--gray-200);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .detail-title {
+      font-weight: 700;
+      font-size: 1.125rem;
+    }
+
+    .close-btn {
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: var(--gray-100);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-size: 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gray-600);
+    }
+
+    .close-btn:hover {
+      background: var(--gray-200);
+    }
+
+    .detail-body {
+      padding: var(--spacing-lg);
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .detail-section {
+      margin-bottom: var(--spacing-xl);
+    }
+
+    .detail-section-title {
+      font-weight: 600;
+      font-size: 0.875rem;
+      color: var(--gray-500);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: var(--spacing-md);
+    }
+
+    /* ========================================
+           RISK ASSESSMENT BOX
+           ======================================== */
+    .risk-assessment {
+      padding: var(--spacing-lg);
+      border-radius: var(--radius-md);
+      margin-bottom: var(--spacing-lg);
+    }
+
+    .risk-assessment.high-risk {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+    }
+
+    .risk-assessment.review {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+    }
+
+    .risk-assessment.normal {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+    }
+
+    .risk-assessment-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--spacing-md);
+    }
+
+    .risk-assessment-title {
+      font-weight: 700;
+      font-size: 1.25rem;
+    }
+
+    .risk-assessment.high-risk .risk-assessment-title {
+      color: var(--danger);
+    }
+
+    .risk-assessment.review .risk-assessment-title {
+      color: var(--warning);
+    }
+
+    .risk-assessment.normal .risk-assessment-title {
+      color: var(--success);
+    }
+
+    .risk-score-large {
+      font-size: 2rem;
+      font-weight: 700;
+    }
+
+    /* ========================================
+           CONTRIBUTING FACTORS
+           ======================================== */
+    .factor-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing-md);
+    }
+
+    .factor-item {
+      padding: var(--spacing-md);
+      background: var(--gray-50);
+      border-radius: var(--radius-md);
+      border-left: 4px solid;
+    }
+
+    .factor-item.increases {
+      border-left-color: var(--danger);
+    }
+
+    .factor-item.decreases {
+      border-left-color: var(--success);
+    }
+
+    .factor-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--spacing-xs);
+    }
+
+    .factor-name {
+      font-weight: 600;
+      font-size: 0.875rem;
+    }
+
+    .factor-direction {
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+
+    .factor-item.increases .factor-direction {
+      color: var(--danger);
+    }
+
+    .factor-item.decreases .factor-direction {
+      color: var(--success);
+    }
+
+    .factor-value {
+      font-size: 0.875rem;
+      color: var(--gray-600);
+      margin-bottom: var(--spacing-xs);
+    }
+
+    .factor-explanation {
+      font-size: 0.8125rem;
+      color: var(--gray-500);
+    }
+
+    /* ========================================
+           RECOMMENDATIONS
+           ======================================== */
+    .recommendation-list {
+      list-style: none;
+    }
+
+    .recommendation-list li {
+      padding: var(--spacing-sm) 0;
+      padding-left: var(--spacing-lg);
+      position: relative;
+      font-size: 0.875rem;
+      color: var(--gray-600);
+      border-bottom: 1px solid var(--gray-100);
+    }
+
+    .recommendation-list li:last-child {
+      border-bottom: none;
+    }
+
+    .recommendation-list li::before {
+      content: "→";
+      position: absolute;
+      left: 0;
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* ========================================
+           BUTTONS
+           ======================================== */
+    .btn {
+      padding: var(--spacing-sm) var(--spacing-md);
+      border-radius: var(--radius-md);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: white;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: white;
+    }
+
+    .btn-outline {
+      background: white;
+      border: 1px solid var(--gray-300);
+      color: var(--gray-700);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--gray-400);
+      background: var(--gray-50);
+    }
+
+    .detail-actions {
+      display: flex;
+      gap: var(--spacing-sm);
+      padding: var(--spacing-lg);
+      border-top: 1px solid var(--gray-200);
+      flex-shrink: 0;
+    }
+
+    .detail-actions .btn {
+      flex: 1;
+    }
+
+    /* ========================================
+           EMPTY STATE
+           ======================================== */
+    .empty-state {
+      text-align: center;
+      padding: var(--spacing-xl) * 2;
+      color: var(--gray-500);
+    }
+
+    .empty-state-icon {
+      font-size: 3rem;
+      margin-bottom: var(--spacing-md);
+    }
+
+    .empty-state-title {
+      font-weight: 600;
+      font-size: 1.125rem;
+      color: var(--gray-700);
+      margin-bottom: var(--spacing-sm);
+    }
+
+    /* ========================================
+           LOADING STATE
+           ======================================== */
+    .loading {
+      display: none;
+      text-align: center;
+      padding: var(--spacing-xl);
+    }
+
+    .loading.active {
+      display: block;
+    }
+
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid var(--gray-200);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto var(--spacing-md);
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* ========================================
+           OVERLAY
+           ======================================== */
+    .overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.3);
+      z-index: 150;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    /* ========================================
+           RESPONSIVE
+           ======================================== */
+    @media (max-width: 768px) {
+      .header-content {
+        flex-direction: column;
+        gap: var(--spacing-sm);
+      }
+
+      .filter-bar {
+        flex-direction: column;
+      }
+
+      .detail-panel {
+        width: 100%;
+        right: -100%;
+      }
+
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Header -->
+  <header>
+    <div class="header-content">
+      <div class="logo">
+        <div class="logo-icon">🛡️</div>
+        <span>Fraud Detection</span>
+      </div>
+      <div class="status-indicator">
+        <span class="status-dot" id="model-status-dot"></span>
+        <span id="model-status-text">Checking model...</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- Upload Section -->
+    <section class="upload-section">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Upload Transaction Data</h2>
+        </div>
+        <div class="card-body">
+          <div class="upload-zone" id="upload-zone">
+            <div class="upload-icon">📁</div>
+            <p class="upload-text">
+              <strong>Click to upload</strong> or drag and drop
+            </p>
+            <p class="upload-hint">CSV file with transaction data</p>
+          </div>
+          <input type="file" id="file-input" accept=".csv">
+        </div>
+      </div>
+    </section>
+
+    <!-- Loading State -->
+    <div class="loading" id="loading-state">
+      <div class="spinner"></div>
+      <p>Processing transactions...</p>
+    </div>
+
+    <!-- Statistics -->
+    <section class="stats-section" id="stats-section" style="display: none;">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Total Transactions</div>
+          <div class="stat-value" id="stat-total">0</div>
+        </div>
+        <div class="stat-card high-risk">
+          <div class="stat-label">High Risk</div>
+          <div class="stat-value" id="stat-high-risk">0</div>
+        </div>
+        <div class="stat-card review">
+          <div class="stat-label">Review Required</div>
+          <div class="stat-value" id="stat-review">0</div>
+        </div>
+        <div class="stat-card normal">
+          <div class="stat-label">Normal</div>
+          <div class="stat-value" id="stat-normal">0</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Results Table -->
+    <section class="results-section" id="results-section" style="display: none;">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Transaction Analysis</h2>
+        </div>
+        <div class="card-body">
+          <!-- Filters -->
+          <div class="filter-bar">
+            <div class="filter-group">
+              <button class="filter-btn active" data-filter="all">All</button>
+              <button class="filter-btn" data-filter="HIGH_RISK">High Risk</button>
+              <button class="filter-btn" data-filter="REVIEW">Review</button>
+              <button class="filter-btn" data-filter="NORMAL">Normal</button>
+            </div>
+            <input type="text" class="search-input" id="search-input" placeholder="Search transactions...">
+          </div>
+
+          <!-- Table -->
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Amount</th>
+                  <th>Risk Score</th>
+                  <th>Classification</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="transactions-table">
+                <!-- Dynamic content -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Empty State -->
+          <div class="empty-state" id="empty-state" style="display: none;">
+            <div class="empty-state-icon">📋</div>
+            <p class="empty-state-title">No transactions found</p>
+            <p>Try adjusting your filters or upload a new file.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Overlay -->
+  <div class="overlay" id="overlay"></div>
+
+  <!-- Detail Panel -->
+  <div class="detail-panel" id="detail-panel">
+    <div class="detail-header">
+      <h3 class="detail-title" id="detail-title">Transaction Details</h3>
+      <button class="close-btn" id="close-panel">×</button>
+    </div>
+    <div class="detail-body">
+      <!-- Risk Assessment -->
+      <div class="risk-assessment" id="risk-assessment">
+        <div class="risk-assessment-header">
+          <div class="risk-assessment-title" id="risk-category">HIGH RISK</div>
+          <div class="risk-score-large" id="risk-score-large">87%</div>
+        </div>
+        <p id="risk-summary">This transaction has been flagged for investigation.</p>
+      </div>
+
+      <!-- Transaction Info -->
+      <div class="detail-section">
+        <h4 class="detail-section-title">Transaction Information</h4>
+        <div id="transaction-info">
+          <!-- Dynamic content -->
+        </div>
+      </div>
+
+      <!-- Contributing Factors -->
+      <div class="detail-section">
+        <h4 class="detail-section-title">Why This Was Flagged</h4>
+        <div class="factor-list" id="factor-list">
+          <!-- Dynamic content -->
+        </div>
+      </div>
+
+      <!-- Recommendations -->
+      <div class="detail-section">
+        <h4 class="detail-section-title">Recommended Actions</h4>
+        <ul class="recommendation-list" id="recommendation-list">
+          <!-- Dynamic content -->
+        </ul>
+      </div>
+    </div>
+    <div class="detail-actions">
+      <button class="btn btn-success" id="approve-btn">✓ Approve</button>
+      <button class="btn btn-danger" id="flag-btn">⚠ Flag as Fraud</button>
+    </div>
+  </div>
+
+  <script>
+    // ============================================
+    // STATE
+    // ============================================
+    let transactions = [];
+    let currentFilter = 'all';
+    let selectedTransaction = null;
+
+    // ============================================
+    // DOM ELEMENTS
+    // ============================================
+    const uploadZone = document.getElementById('upload-zone');
+    const fileInput = document.getElementById('file-input');
+    const loadingState = document.getElementById('loading-state');
+    const statsSection = document.getElementById('stats-section');
+    const resultsSection = document.getElementById('results-section');
+    const transactionsTable = document.getElementById('transactions-table');
+    const detailPanel = document.getElementById('detail-panel');
+    const overlay = document.getElementById('overlay');
+    const searchInput = document.getElementById('search-input');
+    const filterBtns = document.querySelectorAll('.filter-btn');
+
+    // ============================================
+    // INITIALIZATION
+    // ============================================
+    document.addEventListener('DOMContentLoaded', () => {
+      checkModelStatus();
+      setupEventListeners();
+    });
+
+    function setupEventListeners() {
+      // Upload events
+      uploadZone.addEventListener('click', () => fileInput.click());
+      uploadZone.addEventListener('dragover', handleDragOver);
+      uploadZone.addEventListener('dragleave', handleDragLeave);
+      uploadZone.addEventListener('drop', handleDrop);
+      fileInput.addEventListener('change', handleFileSelect);
+
+      // Panel events
+      document.getElementById('close-panel').addEventListener('click', closePanel);
+      overlay.addEventListener('click', closePanel);
+
+      // Filter events
+      filterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          filterBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentFilter = btn.dataset.filter;
+          renderTransactions();
+        });
+      });
+
+      // Search
+      searchInput.addEventListener('input', renderTransactions);
+
+      // Action buttons
+      document.getElementById('approve-btn').addEventListener('click', () => {
+        if (selectedTransaction) {
+          alert(`Transaction ${selectedTransaction.transaction_id} approved.`);
+          closePanel();
+        }
+      });
+
+      document.getElementById('flag-btn').addEventListener('click', () => {
+        if (selectedTransaction) {
+          alert(`Transaction ${selectedTransaction.transaction_id} flagged for investigation.`);
+          closePanel();
+        }
+      });
+    }
+
+    // ============================================
+    // MODEL STATUS
+    // ============================================
+    async function checkModelStatus() {
+      try {
+        const response = await fetch('/model-status');
+        const data = await response.json();
+
+        const dot = document.getElementById('model-status-dot');
+        const text = document.getElementById('model-status-text');
+
+        if (data.trained) {
+          dot.classList.remove('inactive');
+          text.textContent = 'Model Ready';
+        } else {
+          dot.classList.add('inactive');
+          text.textContent = 'Model Not Trained';
+        }
+      } catch (error) {
+        console.error('Error checking model status:', error);
+      }
+    }
+
+    // ============================================
+    // FILE HANDLING
+    // ============================================
+    function handleDragOver(e) {
+      e.preventDefault();
+      uploadZone.classList.add('drag-over');
+    }
+
+    function handleDragLeave(e) {
+      e.preventDefault();
+      uploadZone.classList.remove('drag-over');
+    }
+
+    function handleDrop(e) {
+      e.preventDefault();
+      uploadZone.classList.remove('drag-over');
+      const file = e.dataTransfer.files[0];
+      if (file && file.name.endsWith('.csv')) {
+        processFile(file);
+      }
+    }
+
+    function handleFileSelect(e) {
+      const file = e.target.files[0];
+      if (file) {
+        processFile(file);
+      }
+    }
+
+    async function processFile(file) {
+      // Show loading
+      loadingState.classList.add('active');
+      statsSection.style.display = 'none';
+      resultsSection.style.display = 'none';
+
+      try {
+        const formData = new FormData();
+        formData.append('file', file);
+
+        const response = await fetch('/batch-predict', {
+          method: 'POST',
+          body: formData
+        });
+
+        if (!response.ok) {
+          throw new Error('Failed to process file');
+        }
+
+        transactions = await response.json();
+
+        // Hide loading, show results
+        loadingState.classList.remove('active');
+        statsSection.style.display = 'block';
+        resultsSection.style.display = 'block';
+
+        updateStats();
+        renderTransactions();
+
+      } catch (error) {
+        loadingState.classList.remove('active');
+        alert('Error processing file: ' + error.message);
+      }
+    }
+
+    // ============================================
+    // STATISTICS
+    // ============================================
+    function updateStats() {
+      const total = transactions.length;
+      const highRisk = transactions.filter(t => t.category === 'HIGH_RISK').length;
+      const review = transactions.filter(t => t.category === 'REVIEW').length;
+      const normal = transactions.filter(t => t.category === 'NORMAL').length;
+
+      document.getElementById('stat-total').textContent = total;
+      document.getElementById('stat-high-risk').textContent = highRisk;
+      document.getElementById('stat-review').textContent = review;
+      document.getElementById('stat-normal').textContent = normal;
+    }
+
+    // ============================================
+    // RENDER TRANSACTIONS
+    // ============================================
+    function renderTransactions() {
+      const searchTerm = searchInput.value.toLowerCase();
+
+      let filtered = transactions.filter(t => {
+        // Filter by category
+        if (currentFilter !== 'all' && t.category !== currentFilter) {
+          return false;
+        }
+
+        // Search filter
+        if (searchTerm) {
+          const searchable = `${t.transaction_id} ${t.Amount || ''} ${t.category}`.toLowerCase();
+          if (!searchable.includes(searchTerm)) {
+            return false;
+          }
+        }
+
+        return true;
+      });
+
+      // Show/hide empty state
+      const emptyState = document.getElementById('empty-state');
+      if (filtered.length === 0) {
+        emptyState.style.display = 'block';
+        transactionsTable.innerHTML = '';
+        return;
+      }
+      emptyState.style.display = 'none';
+
+      // Render table rows
+      transactionsTable.innerHTML = filtered.map(t => {
+        const riskScore = (t.risk_score * 100).toFixed(0);
+        const riskClass = t.risk_score > 0.7 ? 'high' : (t.risk_score > 0.3 ? 'medium' : 'low');
+        const badgeClass = t.category === 'HIGH_RISK' ? 'badge-high-risk' :
+          (t.category === 'REVIEW' ? 'badge-review' : 'badge-normal');
+        const categoryLabel = t.category === 'HIGH_RISK' ? 'High Risk' :
+          (t.category === 'REVIEW' ? 'Review' : 'Normal');
+
+        return `
+                    <tr data-id="${t.transaction_id}" onclick="showDetail('${t.transaction_id}')">
+                        <td><strong>${t.transaction_id}</strong></td>
+                        <td>$${(t.Amount || 0).toFixed(2)}</td>
+                        <td>
+                            <div class="risk-score">
+                                <div class="risk-bar">
+                                    <div class="risk-fill ${riskClass}" style="width: ${riskScore}%"></div>
+                                </div>
+                                <span class="risk-value">${riskScore}%</span>
+                            </div>
+                        </td>
+                        <td><span class="badge ${badgeClass}">${categoryLabel}</span></td>
+                        <td><button class="btn btn-outline" onclick="event.stopPropagation(); showDetail('${t.transaction_id}')">View</button></td>
+                    </tr>
+                `;
+      }).join('');
+    }
+
+    // ============================================
+    // DETAIL PANEL
+    // ============================================
+    function showDetail(transactionId) {
+      selectedTransaction = transactions.find(t => t.transaction_id === transactionId);
+      if (!selectedTransaction) return;
+
+      const t = selectedTransaction;
+
+      // Update panel content
+      document.getElementById('detail-title').textContent = `Transaction ${t.transaction_id}`;
+
+      // Risk assessment
+      const riskAssessment = document.getElementById('risk-assessment');
+      riskAssessment.className = 'risk-assessment ' +
+        (t.category === 'HIGH_RISK' ? 'high-risk' :
+          (t.category === 'REVIEW' ? 'review' : 'normal'));
+
+      document.getElementById('risk-category').textContent =
+        t.category === 'HIGH_RISK' ? 'HIGH RISK' :
+          (t.category === 'REVIEW' ? 'REVIEW REQUIRED' : 'LOW RISK');
+
+      document.getElementById('risk-score-large').textContent =
+        (t.risk_score * 100).toFixed(0) + '%';
+
+      document.getElementById('risk-summary').textContent =
+        t.category === 'HIGH_RISK' ? 'This transaction has multiple risk indicators and should be investigated immediately.' :
+          (t.category === 'REVIEW' ? 'This transaction has some unusual characteristics and requires analyst review.' :
+            'This transaction appears legitimate based on analyzed factors.');
+
+      // Transaction info
+      const infoHtml = `
+                <table style="width: 100%; font-size: 0.875rem;">
+                    <tr><td style="color: var(--gray-500); padding: 0.5rem 0;">Amount</td><td style="font-weight: 500;">$${(t.Amount || 0).toFixed(2)}</td></tr>
+                    <tr><td style="color: var(--gray-500); padding: 0.5rem 0;">Time</td><td style="font-weight: 500;">${formatTime(t.Time)}</td></tr>
+                    <tr><td style="color: var(--gray-500); padding: 0.5rem 0;">Risk Score</td><td style="font-weight: 500;">${(t.risk_score * 100).toFixed(1)}%</td></tr>
+                </table>
+            `;
+      document.getElementById('transaction-info').innerHTML = infoHtml;
+
+      // Contributing factors
+      const factors = t.explanation?.top_factors || generateDefaultFactors(t);
+      const factorsHtml = factors.slice(0, 5).map(f => `
+                <div class="factor-item ${f.direction === 'increases' ? 'increases' : 'decreases'}">
+                    <div class="factor-header">
+                        <span class="factor-name">${formatFeatureName(f.feature)}</span>
+                        <span class="factor-direction">${f.direction === 'increases' ? '↑ Increases Risk' : '↓ Decreases Risk'}</span>
+                    </div>
+                    <div class="factor-value">Value: ${f.value || 'N/A'}</div>
+                    <div class="factor-explanation">${f.explanation || 'Contributes to the overall risk assessment.'}</div>
+                </div>
+            `).join('');
+      document.getElementById('factor-list').innerHTML = factorsHtml || '<p style="color: var(--gray-500);">No detailed factors available.</p>';
+
+      // Recommendations
+      const recommendations = t.explanation?.recommendations || getDefaultRecommendations(t.category);
+      const recsHtml = recommendations.map(r => `<li>${r}</li>`).join('');
+      document.getElementById('recommendation-list').innerHTML = recsHtml;
+
+      // Show panel
+      detailPanel.classList.add('open');
+      overlay.classList.add('active');
+    }
+
+    function closePanel() {
+      detailPanel.classList.remove('open');
+      overlay.classList.remove('active');
+      selectedTransaction = null;
+    }
+
+    // ============================================
+    // HELPERS
+    // ============================================
+    function formatTime(seconds) {
+      if (!seconds) return 'N/A';
+      const hours = Math.floor(seconds / 3600);
+      return `${hours} hours from reference`;
+    }
+
+    function formatFeatureName(name) {
+      const mapping = {
+        'Amount': 'Transaction Amount',
+        'Time': 'Transaction Time',
+        'is_night': 'Night Transaction',
+        'is_night_transaction': 'Night Transaction',
+        'amount_zscore': 'Amount Unusualness',
+        'total_missing_fields': 'Missing Data Fields'
+      };
+
+      if (mapping[name]) return mapping[name];
+      if (name.startsWith('V')) return `Behavioral Pattern ${name.slice(1)}`;
+      return name.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+    }
+
+    function generateDefaultFactors(t) {
+      const factors = [];
+
+      if (t.Amount > 500) {
+        factors.push({
+          feature: 'Amount',
+          value: `$${t.Amount.toFixed(2)}`,
+          direction: 'increases',
+          explanation: 'High transaction amounts increase fraud risk.'
+        });
+      }
+
+      if (t.risk_score > 0.7) {
+        factors.push({
+          feature: 'Overall Score',
+          value: `${(t.risk_score * 100).toFixed(0)}%`,
+          direction: 'increases',
+          explanation: 'Multiple risk indicators present.'
+        });
+      }
+
+      return factors.length > 0 ? factors : [{
+        feature: 'Analysis',
+        value: 'Completed',
+        direction: t.risk_score > 0.5 ? 'increases' : 'decreases',
+        explanation: 'Based on transaction pattern analysis.'
+      }];
+    }
+
+    function getDefaultRecommendations(category) {
+      if (category === 'HIGH_RISK') {
+        return [
+          'Block this transaction immediately',
+          'Contact the cardholder to verify',
+          'Check for related suspicious activity',
+          'Document investigation findings'
+        ];
+      } else if (category === 'REVIEW') {
+        return [
+          'Review transaction within 4 hours',
+          'Compare with customer history',
+          'Check for recent account changes',
+          'Make decision based on full context'
+        ];
+      } else {
+        return [
+          'Approve transaction',
+          'Log for routine monitoring',
+          'No immediate action required'
+        ];
+      }
+    }
+  </script>
+</body>
+
+</html>
